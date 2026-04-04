@@ -15,6 +15,12 @@ import { formatPokemonName } from "@/lib/formatters"
 import { TYPES, getDefensiveMultipliers } from "@/lib/type-chart"
 import { cn } from "@/lib/utils"
 
+const HINTS = [
+  "A random attacking type is shown against a defending Pokémon",
+  "Choose: Super Effective, Not Very Effective, Normal, or No Effect",
+  "10 rounds per game — test your type chart knowledge!",
+] as const
+
 const TOTAL_ROUNDS = 10
 const ADVANCE_DELAY = 1500
 
@@ -140,7 +146,7 @@ export function TypeQuizGame() {
 
   if (!isReady) {
     return (
-      <GameShell title="Type Matchup Quiz" score={0} streak={0}>
+      <GameShell title="Type Matchup Quiz" score={0} streak={0} hints={HINTS}>
         <div className="flex flex-col items-center gap-4 py-16">
           <div className="h-48 w-48 animate-pulse rounded-2xl bg-muted" />
           <p className="text-sm text-muted-foreground">Loading Pokemon data...</p>
@@ -151,7 +157,7 @@ export function TypeQuizGame() {
 
   if (session.isGameOver) {
     return (
-      <GameShell title="Type Matchup Quiz" score={session.score} streak={session.streak}>
+      <GameShell title="Type Matchup Quiz" score={session.score} streak={session.streak} hints={HINTS}>
         <GameOverDialog
           score={session.score}
           bestStreak={session.bestStreak}
@@ -164,7 +170,7 @@ export function TypeQuizGame() {
   }
 
   return (
-    <GameShell title="Type Matchup Quiz" score={session.score} streak={session.streak}>
+    <GameShell title="Type Matchup Quiz" score={session.score} streak={session.streak} hints={HINTS}>
       <div className="flex flex-col items-center gap-6">
         <p className="text-sm text-muted-foreground">
           Round {session.round} / {TOTAL_ROUNDS}

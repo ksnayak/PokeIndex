@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 
-import { ArrowClockwise, ArrowLeft, Check, Trophy, X } from "@phosphor-icons/react"
+import { ArrowClockwise, ArrowLeft, Check, Info, Trophy, X } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { motion, AnimatePresence } from "motion/react"
@@ -111,6 +111,13 @@ type CellState = {
   pokemonName: string | null
 }
 
+const HINTS = [
+  "Each cell has a criterion — click it and enter a Pokémon that matches",
+  "Use official names (e.g., \"mr-mime\", \"farfetchd\")",
+  "Get 5 in a row (horizontal, vertical, or diagonal) for Bingo!",
+  "You can keep filling the card for a higher score after getting Bingo",
+] as const
+
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export function BingoGame() {
@@ -128,6 +135,7 @@ export function BingoGame() {
   const [input, setInput] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showHint, setShowHint] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const bingoLines = useMemo(() => checkBingo(cells), [cells])
@@ -204,6 +212,13 @@ export function BingoGame() {
             </Button>
           </Link>
           <h1 className="text-lg font-bold">Pokédex Bingo</h1>
+          <button
+            onClick={() => setShowHint((p) => !p)}
+            aria-label="How to play"
+            className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            <Info className="size-4" />
+          </button>
         </div>
         <div className="flex items-center gap-2">
           {bingoLines.length > 0 && (
@@ -218,6 +233,39 @@ export function BingoGame() {
           </Button>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showHint && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="mb-5 overflow-hidden"
+          >
+            <div className="rounded-xl border border-border/50 bg-card/80 p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">How to Play</span>
+                <button
+                  onClick={() => setShowHint(false)}
+                  className="rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Close hints"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+              <ul className="space-y-1.5">
+                {HINTS.map((hint, i) => (
+                  <li key={i} className="flex gap-2 text-sm text-muted-foreground">
+                    <span className="shrink-0 text-primary">•</span>
+                    <span>{hint}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Progress */}
       <div className="mb-4 flex items-center justify-between text-xs text-muted-foreground">

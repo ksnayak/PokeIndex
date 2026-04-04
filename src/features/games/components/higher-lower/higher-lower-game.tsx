@@ -15,6 +15,12 @@ import { GameShell } from "@/features/games/components/game-shell"
 import { GameOverDialog } from "@/features/games/components/game-over-dialog"
 import { AnswerFeedback } from "@/features/games/components/answer-feedback"
 
+const HINTS = [
+  "Two Pokémon are shown side by side with a random stat",
+  "Guess which one has the higher base stat value",
+  "Correct guesses keep your streak going — how far can you go?",
+] as const
+
 const STAT_KEYS = Object.keys(STAT_NAMES)
 
 function pickRandomStat(): string {
@@ -182,7 +188,7 @@ export function HigherLowerGame() {
 
   if (!isReady) {
     return (
-      <GameShell title="Higher or Lower" score={0} streak={0}>
+      <GameShell title="Higher or Lower" score={0} streak={0} hints={HINTS}>
         <div className="flex h-64 items-center justify-center">
           <div className="size-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
         </div>
@@ -191,7 +197,7 @@ export function HigherLowerGame() {
   }
 
   return (
-    <GameShell title="Higher or Lower" score={session.score} streak={session.streak}>
+    <GameShell title="Higher or Lower" score={session.score} streak={session.streak} hints={HINTS}>
       {session.isGameOver ? (
         <GameOverDialog
           score={session.score}

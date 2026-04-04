@@ -16,6 +16,13 @@ import type { Pokemon } from "@/schemas/pokemon"
 import { PokemonSearch } from "./pokemon-search"
 import { WordleClueRow } from "./wordle-clue-row"
 
+const HINTS = [
+  "Guess the hidden Pokémon in 6 tries",
+  "Each guess reveals clues: type, generation, and stat comparisons",
+  "Green = exact match, Yellow = close, Red = wrong",
+  "Use the clues to narrow down your next guess!",
+] as const
+
 const MAX_GUESSES = 6
 
 type GamePhase = "playing" | "won" | "lost"
@@ -81,7 +88,7 @@ export function PokemonWordleGame() {
 
   if (!isReady || !targetPokemon) {
     return (
-      <GameShell title="Pokemon Wordle" score={session.score} streak={session.streak}>
+      <GameShell title="Pokemon Wordle" score={session.score} streak={session.streak} hints={HINTS}>
         <div className="flex items-center justify-center py-20">
           <div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         </div>
@@ -94,7 +101,7 @@ export function PokemonWordleGame() {
     targetPokemon.sprites.front_default
 
   return (
-    <GameShell title="Pokemon Wordle" score={session.score} streak={session.streak}>
+    <GameShell title="Pokemon Wordle" score={session.score} streak={session.streak} hints={HINTS}>
       <div className="space-y-4">
         <p className="text-center text-sm text-muted-foreground">
           Guess the Pokemon in {MAX_GUESSES} tries. Each guess reveals clues.

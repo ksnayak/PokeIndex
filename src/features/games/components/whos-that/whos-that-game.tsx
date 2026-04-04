@@ -15,6 +15,13 @@ import { cn } from "@/lib/utils"
 
 import { SilhouetteImage } from "./silhouette-image"
 
+const HINTS = [
+  "Identify the Pokémon from its darkened silhouette",
+  "Pick the correct name from 4 options",
+  "10 rounds per game — score as many as you can",
+  "Build streaks for bonus bragging rights!",
+] as const
+
 const TOTAL_ROUNDS = 10
 const OPTIONS_COUNT = 4
 const ADVANCE_DELAY = 1500
@@ -113,7 +120,7 @@ export function WhosThatGame() {
 
   if (!isReady) {
     return (
-      <GameShell title="Who's That Pokemon?" score={0} streak={0}>
+      <GameShell title="Who's That Pokemon?" score={0} streak={0} hints={HINTS}>
         <div className="flex flex-col items-center gap-4 py-16">
           <div className="h-48 w-48 animate-pulse rounded-full bg-muted sm:h-64 sm:w-64" />
           <p className="text-sm text-muted-foreground">Loading Pokemon data...</p>
@@ -124,7 +131,7 @@ export function WhosThatGame() {
 
   if (session.isGameOver) {
     return (
-      <GameShell title="Who's That Pokemon?" score={session.score} streak={session.streak}>
+      <GameShell title="Who's That Pokemon?" score={session.score} streak={session.streak} hints={HINTS}>
         <GameOverDialog
           score={session.score}
           bestStreak={session.bestStreak}
@@ -137,7 +144,7 @@ export function WhosThatGame() {
   }
 
   return (
-    <GameShell title="Who's That Pokemon?" score={session.score} streak={session.streak}>
+    <GameShell title="Who's That Pokemon?" score={session.score} streak={session.streak} hints={HINTS}>
       <div className="flex flex-col items-center gap-6">
         <p className="text-sm text-muted-foreground">
           Round {session.round} / {TOTAL_ROUNDS}

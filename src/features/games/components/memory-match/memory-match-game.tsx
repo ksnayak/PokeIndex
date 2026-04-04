@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link } from "@tanstack/react-router"
-import { ArrowLeft } from "@phosphor-icons/react"
-import { motion } from "motion/react"
+import { ArrowLeft, Info, X } from "@phosphor-icons/react"
+import { AnimatePresence, motion } from "motion/react"
 
 import { Button } from "@/components/ui/button"
 import { useGamePokemon } from "@/features/games/hooks/use-game-pokemon"
 import { useGameStore } from "@/store/game"
 import { cn } from "@/lib/utils"
+
+const HINTS = [
+  "Flip cards to reveal Pokémon — find all matching pairs",
+  "Only 2 cards can be flipped at once",
+  "Fewer moves = better score. Try to remember positions!",
+  "Choose Easy (6 pairs), Normal (8), or Hard (12)",
+] as const
 
 import { DifficultySelector } from "./difficulty-selector"
 import { MemoryCard } from "./memory-card"
@@ -49,6 +56,7 @@ export function MemoryMatchGame() {
   const { isReady, getRandomIds } = useGamePokemon()
   const recordGameResult = useGameStore((s) => s.recordGameResult)
 
+  const [showHint, setShowHint] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null)
   const [cards, setCards] = useState<readonly Card[]>([])
   const [firstFlip, setFirstFlip] = useState<number | null>(null)
@@ -222,7 +230,46 @@ export function MemoryMatchGame() {
             </Button>
           </Link>
           <h1 className="text-lg font-bold">Memory Match</h1>
+          <button
+            onClick={() => setShowHint((p) => !p)}
+            aria-label="How to play"
+            className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            <Info className="size-4" />
+          </button>
         </div>
+        <AnimatePresence>
+          {showHint && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="mb-5 overflow-hidden"
+            >
+              <div className="rounded-xl border border-border/50 bg-card/80 p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">How to Play</span>
+                  <button
+                    onClick={() => setShowHint(false)}
+                    className="rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="Close hints"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                </div>
+                <ul className="space-y-1.5">
+                  {HINTS.map((hint, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-muted-foreground">
+                      <span className="shrink-0 text-primary">•</span>
+                      <span>{hint}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
         {isReady ? (
           <DifficultySelector onSelect={initializeGame} />
         ) : (
@@ -244,6 +291,13 @@ export function MemoryMatchGame() {
             </Button>
           </Link>
           <h1 className="text-lg font-bold">Memory Match</h1>
+          <button
+            onClick={() => setShowHint((p) => !p)}
+            aria-label="How to play"
+            className="rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            <Info className="size-4" />
+          </button>
         </div>
         <div className="flex items-center gap-4 text-sm">
           <div className="flex items-center gap-1.5">
@@ -274,6 +328,39 @@ export function MemoryMatchGame() {
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showHint && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="mb-5 overflow-hidden"
+          >
+            <div className="rounded-xl border border-border/50 bg-card/80 p-4">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">How to Play</span>
+                <button
+                  onClick={() => setShowHint(false)}
+                  className="rounded-md p-0.5 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Close hints"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+              <ul className="space-y-1.5">
+                {HINTS.map((hint, i) => (
+                  <li key={i} className="flex gap-2 text-sm text-muted-foreground">
+                    <span className="shrink-0 text-primary">•</span>
+                    <span>{hint}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div
         className={cn(
