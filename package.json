@@ -1,5 +1,10 @@
 {
   "name": "PokeIndex",
+  "overrides": {
+    "@tanstack/zod-adapter": {
+      "zod": "$zod"
+    }
+  },
   "private": true,
   "version": "0.0.1",
   "type": "module",
