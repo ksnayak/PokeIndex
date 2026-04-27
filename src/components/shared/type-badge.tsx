@@ -17,7 +17,7 @@ export function TypeBadge({ type, size = "sm", className }: TypeBadgeProps) {
     <motion.span
       className={cn(
         "inline-flex items-center justify-center rounded-full font-medium capitalize",
-        "bg-gradient-to-r backdrop-blur-sm shadow-sm border border-white/10",
+        "bg-gradient-to-r backdrop-blur-sm shadow-sm border border-white/10 glow-primary",
         gradient,
         textColor,
         size === "sm" ? "px-2 py-0.5 text-[10px]" : "px-3 py-1 text-xs",

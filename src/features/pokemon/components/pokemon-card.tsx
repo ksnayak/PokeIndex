@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useCallback, useRef, useState } from "react"
 
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -50,11 +50,32 @@ export function PokemonCard({ item }: PokemonCardProps) {
   const primaryType = typeNames[0] ?? "normal"
   const typeBgClass = TYPE_COLORS[primaryType] ?? "bg-gray-400"
 
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current
+    if (!card) return
+    const rect = card.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width - 0.5
+    const y = (e.clientY - rect.top) / rect.height - 0.5
+    card.style.transform = `perspective(600px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`
+  }, [])
+
+  const handleMouseLeave = useCallback(() => {
+    const card = cardRef.current
+    if (!card) return
+    card.style.transform = ""
+  }, [])
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ transition: "transform 0.1s ease-out" }}
     >
       <Link
         to="/pokemon/$id"
@@ -68,7 +89,7 @@ export function PokemonCard({ item }: PokemonCardProps) {
           "bg-card/80 backdrop-blur-sm",
           "shadow-sm transition-all duration-300",
           "hover:shadow-xl hover:shadow-primary/5 hover:border-primary/50",
-          "hover:[box-shadow:0_0_20px_-5px_var(--type-glow)]",
+          "glow-hover hover:[box-shadow:0_0_20px_-5px_var(--type-glow)]",
         )}
         style={{
           "--type-glow": `var(--color-${primaryType}, hsl(var(--primary)))`,

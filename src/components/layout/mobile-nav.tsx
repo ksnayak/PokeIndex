@@ -19,6 +19,11 @@ import { Link, useRouterState } from "@tanstack/react-router"
 import { AnimatePresence, motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import {
+  COLOR_PALETTES,
+  GLOW_INTENSITIES,
+  useSettingsStore,
+} from "@/store/settings"
 
 const PRIMARY_ITEMS: readonly { to: string; label: string; icon: Icon }[] = [
   { to: "/", label: "Dex", icon: House },
@@ -48,6 +53,10 @@ export function MobileNav() {
   const [sheetOpen, setSheetOpen] = useState(false)
 
   const moreIsActive = MORE_ITEMS.some((item) => isActive(item.to, currentPath))
+  const colorPalette = useSettingsStore((s) => s.colorPalette)
+  const glowIntensity = useSettingsStore((s) => s.glowIntensity)
+  const setColorPalette = useSettingsStore((s) => s.setColorPalette)
+  const setGlowIntensity = useSettingsStore((s) => s.setGlowIntensity)
 
   return (
     <>
@@ -68,7 +77,7 @@ export function MobileNav() {
                 {active && (
                   <motion.div
                     layoutId="mobile-nav-pill"
-                    className="absolute inset-x-1 inset-y-0 rounded-xl bg-primary/10"
+                    className="absolute inset-x-1 inset-y-0 rounded-xl bg-primary/10 glow-primary"
                     transition={{ type: "spring", stiffness: 300, damping: 30 }}
                   />
                 )}
@@ -161,6 +170,48 @@ export function MobileNav() {
                     </Link>
                   )
                 })}
+              </div>
+
+              {/* Appearance settings */}
+              <div className="border-t border-border/50 px-5 pt-3 pb-2">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Color Palette
+                </p>
+                <div className="mb-3 flex gap-2">
+                  {COLOR_PALETTES.map(({ value, label, hue }) => (
+                    <button
+                      key={value}
+                      onClick={() => setColorPalette(value)}
+                      title={label}
+                      className={cn(
+                        "size-7 rounded-full border-2 transition-all duration-200",
+                        colorPalette === value
+                          ? "border-foreground scale-110 shadow-md"
+                          : "border-transparent",
+                      )}
+                      style={{ background: `oklch(0.6 0.18 ${hue})` }}
+                    />
+                  ))}
+                </div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Glow
+                </p>
+                <div className="flex gap-1">
+                  {GLOW_INTENSITIES.map(({ value, label }) => (
+                    <button
+                      key={value}
+                      onClick={() => setGlowIntensity(value)}
+                      className={cn(
+                        "flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-all duration-200",
+                        glowIntensity === value
+                          ? "bg-primary/15 text-primary ring-1 ring-primary/40"
+                          : "text-muted-foreground hover:bg-muted/60",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </motion.div>
           </>

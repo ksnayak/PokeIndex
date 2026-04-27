@@ -8,6 +8,7 @@ import {
   ImagesSquare,
   MagnifyingGlass,
 } from "@phosphor-icons/react"
+import { AppearancePopover } from "@/components/shared/appearance-popover"
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
 import { AnimatePresence, motion } from "motion/react"
 
@@ -65,7 +66,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
         <div className="flex items-center gap-4 min-w-0">
           <Link to="/" className="text-heading shrink-0 text-lg tracking-tight">
             Pok
-            <span className="text-primary drop-shadow-[0_0_8px_var(--primary)]">
+            <span className="text-primary glow-primary-text">
               &eacute;
             </span>
             Index
@@ -90,7 +91,7 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
                   {active && (
                     <motion.div
                       layoutId="nav-indicator"
-                      className="absolute inset-0 rounded-lg bg-primary/10"
+                      className="absolute inset-0 rounded-lg bg-primary/10 glow-primary"
                       transition={{ type: "spring", stiffness: 300, damping: 30 }}
                     />
                   )}
@@ -219,6 +220,8 @@ export function Navbar({ onOpenCommandPalette }: NavbarProps) {
               />
             )}
           </button>
+
+          <AppearancePopover />
 
           <Button
             variant="ghost"

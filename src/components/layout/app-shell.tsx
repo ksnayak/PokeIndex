@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from "react"
 import { CommandPalette } from "@/components/shared/command-palette"
 import { InstallPrompt } from "@/components/shared/install-prompt"
 import { OfflineIndicator } from "@/components/shared/offline-indicator"
+import { useSettingsStore } from "@/store/settings"
 
 import { MobileNav } from "./mobile-nav"
 import { Navbar } from "./navbar"
@@ -13,6 +14,26 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const [cmdOpen, setCmdOpen] = useState(false)
+  const colorPalette = useSettingsStore((s) => s.colorPalette)
+  const glowIntensity = useSettingsStore((s) => s.glowIntensity)
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (colorPalette === "default") {
+      root.removeAttribute("data-palette")
+    } else {
+      root.setAttribute("data-palette", colorPalette)
+    }
+  }, [colorPalette])
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (glowIntensity === "none") {
+      root.removeAttribute("data-intensity")
+    } else {
+      root.setAttribute("data-intensity", glowIntensity)
+    }
+  }, [glowIntensity])
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
